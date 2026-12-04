@@ -3,7 +3,6 @@ Assignment_5_link.txt
 Assignment_6_link.txt
 Assignment_7_link.txt
 .gitignore
-#.env
 openapi/
 README.md
 src/middleware/
@@ -13,3 +12,4 @@ src/app.js
 apiTests/
 src/app.js
 src/server.js
+#.env
