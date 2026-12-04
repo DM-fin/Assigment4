@@ -1,73 +1,44 @@
-import {describe, test, beforeEach, afterEach} from 'node:test'
-import assert from 'node:assert/strict'
-import request from "supertest"
-import app from "../src/app.js"
-import { todos } from '../src/services/todos.js' 
-import {v4 as uuidv4} from 'uuid'
+import assert  from 'node:assert/strict'
+import  { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import request from 'supertest'
+import { describe, it, before, after } from 'node:test'
 
-const newTodo = {}
+const API_URL = 'http://localhost:4000'
 
-beforeEach(() => {
-    todos.length = 0
-    const now = new Date(Date.now()).toLocaleTimeString('en-FI')
-    todos.push({
-        "id": uuidv4(),
-        "title": "Submit API assignment",
-        "description": "Create own API server",
-        "state": "todo",
-        "dueDate": "17.11.2026",
-        "createdAt": now,
-        "modifiedAt": now
-    })
-    Object.assign(newTodo, {
-        "title": "Refactor API assignment",
-        "state": "todo"
-    })
-})
+let serverProcess
 
-describe('post /todos', () => {
-    test('responds with 201 and a json object with the same \"title\" as in the posted Task', async () => {
-        const res = await request(app)
-            .post('/todos')
-            .expect("content-type", /json/i)
-            .expect(201)
-            .send(newTodo)
-        assert.strictEqual(newTodo.title, res.body.title)
-    })
-})
+describe('GraphQL API', () => {
+    before(async () => {
+        serverProcess = spawn('node', ['./app.js'], {
+            stdio: 'inherit',
+        })
+        let ready = false
 
-describe('get /todos/:id', () => {
-    test('responds with 404 if a todo not found', async () => {
-        const res = await request(app)
-            .get('/todos/${uuidv4()}')
-            .expect(404)
+        for (let i = 0; i < 30; i++) {
+            try {
+                await request(API_URL)
+                    .post('/')
+                    .send({ query: '{ __typename }' })
+
+                    ready = true
+                    break
+            } catch (err) {
+                await new Promise((resolve) => setTimeout(resolve, 500))
+            }
+        }
+
+        if (!ready) throw new Error('API server did not start')
+        
     })
-})
-describe('get /todos/todos?state=todo', () => {
-    test('responds with a json containing only \"todo\" Tasks', async () => {
-        const res = await request(app)
-            .get('/todos?state=todo')
-            .expect("content-type", /json/i)
-            .expect(200)
-        assert.ok(!(res.body.find(item => item.state !== "todo")))
-    })
-})
-describe('delete /todos', () => {
-    test('responds with a text containing \"deleted\"', async () => {
-        const res = await request(app)
-            .delete('/todos')
-            .expect("content-type", /text/i)
-            .expect(200)
-        assert.match(res.text, /deleted/i)
-    })
-})
-describe('put /todos', () => {
-    test('responds with a status 200 and a json object with a new \"title\"', async () => {
-        const res = await request(app)
-            .put(`/todos/${todos[0].id}`)
-            .expect("content-type", /json/i)
-            .expect(200)
-            .send(newTodo)
-        assert.strictEqual(res.body.title, newTodo.title)
+
+
+    // it -tetst block here
+
+    after(async () => {
+        if (serverProcess && serverProcess.exitCode === null) {
+            serverProcess.kill('SIGTERM')
+            await once(serverProcess, 'exit')
+        }
     })
 })

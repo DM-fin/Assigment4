@@ -4,9 +4,10 @@ import { GraphQLError } from 'graphql'
 import { startStandaloneServer } from '@apollo/server/standalone'
 import { typeDefs } from './typedefs.js'
 import { resolvers } from './resolvers.js'
+import { pool } from './src/databases/mariadb.js'
 import { verifyToken } from './src/services/tokenService.js'
 import { rateLimiter } from './src/services/rateLimiterService.js'
-//import { pool } from './databases/mariadb.js'
+
 
 const server = new ApolloServer({
     typeDefs,
@@ -59,7 +60,7 @@ const shutdown = async () => {
 
     try {
         await server.stop()
-        //await pool.end()
+        await pool.end()
 
         console.log('Server and database connections closed.')
         process.exit(0)

@@ -10,3 +10,6 @@ src/middleware/
 src/routes/
 src/server.js
 src/app.js
+apiTests/
+src/app.js
+src/server.js

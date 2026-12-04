@@ -16,7 +16,7 @@ export const verifyToken = async (authHeader) => {
             return null
         }
 
-        return user
+        return user.username
 
     } catch (err) {
         return null
