@@ -3,4 +3,10 @@ Assignment_5_link.txt
 Assignment_6_link.txt
 Assignment_7_link.txt
 .gitignore
-.env
+#.env
+openapi/
+README.md
+src/middleware/
+src/routes/
+src/server.js
+src/app.js

@@ -1,20 +1,26 @@
 // requires npm install uuid
 import { v4 as uuidv4 } from 'uuid'
+import { getTodos } from '../databases/tododb.js'
 
 // simulate the database
 //const now = Date()
-export const todos = [
-  //  {
-  //      "id": uuidv4(),
-  //      "title": "Title of the task",
-  //      "description": "Description of the ask",
-  //      "state": "todo",
-  //      "dueDate": now,
-  //      "createdAt": now,
-  //      "modifiedAt": now
-  //  }
-]
+
+//const curDate = new Date(Date.now()).toLocaleString('en-FI')
+//
+//export const todos = [
+//    {
+//      "id": uuidv4(),
+//      "title": "Title of the task",
+//      "description": "Description of the ask",
+//      "state": "todo",
+//      "dueDate": curDate,
+//      "createdAt": curDate,
+//      "modifiedAt": curDate
+//    }
+//]
 const todoStates = ["todo", "doing", "done"]
+
+const todos = getTodos()
 
 export function postTodo(objTodo) {
     if (objTodo.title === undefined || objTodo.state === undefined){
@@ -32,7 +38,7 @@ export function postTodo(objTodo) {
         "createdAt": curDate,
         "modifiedAt": curDate
     } 
-    todos.push(newTodo)
+    getTodos().push(newTodo)
     return newTodo
 }
 
@@ -55,7 +61,7 @@ export function delAll() {
 }
 
 export function getAllTodo() {
-    return todos
+    return getTodos()
 }
 
 export function getTodoByState(qState) {
@@ -90,7 +96,7 @@ export function getTodoByStateCSV(qState) {
 
 
 export function getTodoById (reqID) {
-    const resTodo = todos.find( anItem => anItem.id === reqID )
+    const resTodo = getTodos().find( anItem => anItem.id === reqID )
     if (!resTodo) {
         const err = new Error(`Taks with ID ${reqID} not found`)
         err.status = 404
@@ -106,6 +112,8 @@ export function putTodo(reqID, putTodoBody) {
         err.status = 400
         throw(err)
     }
+
+    const todos = getTodos()
     const putTodoIdx = todos.findIndex(item => item.id === reqID)
     if (putTodoIdx === -1){
         const err = new Error(`Taks with ID ${reqID} not found`)
