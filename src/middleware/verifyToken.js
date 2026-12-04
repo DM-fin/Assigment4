@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import { getAuthUser } from '../databases/auth.js'
+import { getAuthUser } from '../databases/authdb.js'
 
 export const verifyToken = (req, res, next) => {
     const authHeader = req.header('Authorization')

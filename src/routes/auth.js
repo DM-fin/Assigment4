@@ -1,5 +1,6 @@
 import express from 'express'
-import {doLogin, refreshAccessToken} from '../services/auth.js'
+import {login} from '../services/authServices.js'
+//import {login, refreshAccessToken} from '../services/authServices.js'
 const router = express.Router()
 
 const cookieOptions = {
@@ -19,7 +20,7 @@ router.post('/', (req, res) => {
         })
     }
 
-    const result = doLogin(username, password)
+    const result = login(username, password)
 
     if( !result ) {
         return res.status(401).json({
@@ -35,25 +36,25 @@ router.post('/', (req, res) => {
         .json(response)
 })
 
-router.post('/refresh', (req, res) => {
-    const refreshToken = req.cookies?.refresh_token
-
-    if(!refreshToken) {
-        return res.status(401).json({
-            error: 'Refresh token is missing'
-        })
-    }
-
-    const result = refreshAccessToken(refreshToken)
-
-    if(!result) {
-        return res.status(401).json({
-            error: 'Invalid or expired refresh token'
-        })
-    }
-
-    return res.status(200).json(result)
-})
+//router.post('/refresh', (req, res) => {
+//    const refreshToken = req.cookies?.refresh_token
+//
+//    if(!refreshToken) {
+//        return res.status(401).json({
+//            error: 'Refresh token is missing'
+//        })
+//    }
+//
+//    const result = refreshAccessToken(refreshToken)
+//
+//    if(!result) {
+//        return res.status(401).json({
+//            error: 'Invalid or expired refresh token'
+//        })
+//    }
+//
+//    return res.status(200).json(result)
+//})
 
 router.post('/logout', (req, res) => {
     const refreshToken = req.cookies?.refresh_token
