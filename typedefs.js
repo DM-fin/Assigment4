@@ -34,12 +34,16 @@ export const typeDefs = `
     type Mutation {
         "Authenticates a user with credentials and returns a JWT payload"
         login("The user's login username" username: String!, "The user's password" password: String!): LoginResponse!
+        
         "Creates a new todo item"
         CreateTodo("Input object containing the details of the new todo item" task: NewTodo!): Todo!
+        
         "Updates an existing todo item by its ID"
         UpdateTodo("The unique ID of the todo item to update" id: ID!, "Updated fields for the todo item" task: NewTodo!): Todo!
+        
         "Deletes a single todo item by its ID and returns a confirmation message"
         DeleteTodoById("The unique ID of the todo item to delete" id: ID!): String!
+        
         "Deletes all todo items and returns a confirmation message"
         DeleteAllTodo: String!
     }
@@ -50,16 +54,22 @@ export const typeDefs = `
     type Todo {
        "Unique identifier for the todo item"
        id: ID!
+       
        "Short summary or title of the task"
        title: String!
+       
        "Detailed explanation or notes for the task"
        description: String
+       
        "Current workflow progress state of the task"
        state: TodoState!
-       "Target completion date for the task"
+       
+       "Target completion date for the task in format YYYY-MM-DD HH:MM:SS"
        dueDate: String
+       
        "Timestamp indicating when the task was created"
        createdAt: String
+       
        "Timestamp indicating when the task was last updated"
        modifiedAt: String
     }
@@ -70,11 +80,14 @@ export const typeDefs = `
     input NewTodo {
        "Short summary or title of the task"
        title: String!
+       
        "Detailed explanation or notes for the task"
        description: String
-       "Initial or updated workflow state of the task"
-       state: TodoState!
-       "Target completion date for the task"
+       
+       "Initial or updated workflow state of the task. Allowed values are 'todo'(default), 'doing', or 'done'. "
+       state: TodoState! = todo
+       
+       "Target completion date for the task into format YYYY-MM-DD HH:MM:SS. If not provided, it will be set to null."
        dueDate: String
     }
 

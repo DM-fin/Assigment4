@@ -11,13 +11,13 @@ export const login = async (username, password) => {
     const token = jwt.sign(
         {username},
         process.env.JWT_ACCESS_SECRET,
-        { expiresIn: '1h'}
+        { expiresIn: '3h'}
     )
 
     return {
         username,
         access_token: token,
         token_type: 'Bearer',
-        expires_in: '1h'
+        expires_in: '3h'
     }
 }
